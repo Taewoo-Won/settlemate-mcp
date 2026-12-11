@@ -24,10 +24,10 @@ def _integrity(name: str, env: dict | None) -> dict | None:
     if "result" not in env:
         return {"source": name, "status": "invalid", "detail": "result 필드가 없습니다"}
     if not env.get("digest"):
-        return {"source": name, "status": "unverified", "detail": "digest 없음 — 원본 도구 출력을 그대로 전달하세요"}
+        return {"source": name, "status": "unverified", "detail": "digest 없음 — 원본 계산 여부 확인 불가"}
     ok = env["digest"] == digest_of(env["result"])
     return {"source": name, "status": "verified" if ok else "altered",
-            "detail": "원본 계산과 일치" if ok else "digest 불일치 — 계산 이후 값이 변경되었습니다. 원본 도구를 다시 호출하세요"}
+            "detail": "원본 계산과 일치" if ok else "digest 불일치 — 계산 이후 값 변경 감지"}
 
 
 def _withholding_md(items: list[dict]) -> list[str]:
@@ -108,7 +108,7 @@ def _reconcile_md(env: dict) -> list[str]:
 
 
 def _evidence_request(audit: dict | None, reconcile: dict | None, title: str, contact: str | None) -> str:
-    lines = [f"# [증빙 보완 요청] {title}", "", "안녕하세요. 정산 검토 중 아래 항목의 보완이 필요하여 요청드립니다.", ""]
+    lines = [f"# [증빙 보완 요청] {title}", "", "정산 검토 결과, 아래 항목의 보완 요청 사항을 안내드립니다.", ""]
     n = 0
     if audit:
         items = {i["id"]: i for i in audit["result"]["items"]}
@@ -123,7 +123,7 @@ def _evidence_request(audit: dict | None, reconcile: dict | None, title: str, co
                 if i["code"] == "tax_rate_mismatch":
                     n += 1
                     lines.append(f"{n}. **세율 오적용** — {c['contract_id']}({c['counterparty']}) {i['detail']}")
-                    lines.append("   - 요청: 원천징수 세액을 정정하여 수정 지급명세서를 제출하고, 차액을 추가 징수·환급 처리해 주세요.")
+                    lines.append("   - 요청: 원천징수 세액 정정, 수정 지급명세서 제출, 차액 추가 징수·환급 처리")
     if n == 0:
         lines.append("보완이 필요한 항목이 없습니다.")
     lines += ["", f"회신 기한 내 자료를 보내주시면 정산을 마감하겠습니다.{(' 문의: ' + contact) if contact else ''}", ""]
@@ -160,7 +160,7 @@ def _transfer_notice(transfers: dict | None, reconcile: dict | None, accounts: d
                 lines.append(f"{n}. **과지급 회수: {who}** 계약 {c['contract_id']} 계약 기준액 {won(-bal)} 초과 정산 → 반환 요청")
     if n == 0:
         lines.append("송금할 내역이 없습니다.")
-    lines += ["", "※ 계좌번호·주민등록번호 등 개인정보는 자동 마스킹되었습니다. 실제 송금 전 은행 앱에서 예금주를 확인하세요.", ""]
+    lines += ["", "※ 계좌번호·주민등록번호 등 개인정보는 자동 마스킹됨. 실제 송금 전 은행 앱에서 예금주 확인 권장.", ""]
     return "\n".join(lines)
 
 

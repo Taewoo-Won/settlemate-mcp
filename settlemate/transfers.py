@@ -18,7 +18,7 @@ EXACT_LIMIT = 14
 def allocate(amount: int, weights: list[tuple[str, int]]) -> tuple[dict[str, int], list[dict]]:
     total_w = sum(w for _, w in weights)
     if total_w <= 0:
-        raise ValueError("weights must sum to a positive number")
+        raise ValueError("weights sum is not positive")
     shares, rems = {}, []
     for order, (name, w) in enumerate(weights):
         q, r = divmod(amount * w, total_w)
@@ -96,7 +96,7 @@ def _greedy(names: list[str], bal: list[int]) -> list[dict]:
 def settle(participants: list[str], expenses: list[dict]) -> tuple[dict, list[str]]:
     warnings: list[str] = []
     if len(set(participants)) != len(participants):
-        raise ValueError("participants must be unique")
+        raise ValueError("duplicate participant names")
     pset = set(participants)
     paid = {p: 0 for p in participants}
     owed = {p: 0 for p in participants}

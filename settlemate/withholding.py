@@ -159,12 +159,12 @@ def calculate(income_type: IncomeType, direction: Direction, amount: int,
         else:
             body = vat_reverse(amount, unit)
             if not body["forward_check_consistent"]:
-                warnings.append("합계금액이 11의 배수 경계에 있어 공급가액×10%와 역산 세액이 1원 다릅니다. 세금계산서 발행 시 공급가액 기준으로 재확인하세요.")
+                warnings.append("합계금액이 11의 배수 경계에 있어 공급가액×10%와 역산 세액이 1원 다릅니다. 세금계산서 발행 시 공급가액 기준 재확인 권장.")
             body["explanation"] = f"합계 {amount:,}원 ÷ 11 = 부가세 {body['vat_amount']:,}원, 공급가액 {body['supply_amount']:,}원"
         return {**base, **body}, warnings
 
     if income_type == "other" and necessary_expense_rate_pct != 60:
-        warnings.append(f"필요경비율 {necessary_expense_rate_pct}% 적용(기본 60%). 실제 필요경비 증빙 요건을 확인하세요.")
+        warnings.append(f"필요경비율 {necessary_expense_rate_pct}% 적용(기본 60%). 실제 필요경비 증빙 요건 확인 필요.")
 
     if direction == "gross_to_net":
         b = withhold(amount, income_type, unit, exp)

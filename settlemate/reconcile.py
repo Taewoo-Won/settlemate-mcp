@@ -45,7 +45,7 @@ def reconcile(contracts: list[dict], payments: list[dict], truncation_unit: int 
     warnings: list[str] = []
     cids = [c["contract_id"] for c in contracts]
     if len(set(cids)) != len(cids):
-        raise ValueError("contract_id must be unique")
+        raise ValueError("duplicate contract_id")
     by_contract: dict[str, list[dict]] = {c: [] for c in cids}
     unmatched = []
     for p in payments:

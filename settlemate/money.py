@@ -19,7 +19,7 @@ def floor_to_unit(amount: Decimal | int, unit: int = 1) -> int:
     tax amounts below 10 won are not collected.
     """
     if unit not in (1, 10):
-        raise ValueError("unit must be 1 or 10")
+        raise ValueError("unit is not 1 or 10")
     q = (D(amount) / unit).to_integral_value(rounding=ROUND_FLOOR)
     return int(q) * unit
 

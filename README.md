@@ -21,9 +21,10 @@ no outbound network, PII masked in every response.*
 모든 도구는 같은 모양의 응답(envelope)을 돌려줍니다.
 
 ```json
-{"tool": "...", "engine": "settlemate-engine/1.0.0", "ok": true,
+{"tool": "...", "engine": "settlemate-engine/1.0.1", "ok": true,
  "result": {...}, "warnings": [...],
  "privacy": {"pii_masked_spans": 0, "external_calls": 0, "persisted": false},
+ "content_filter": {"filtered_spans": 0, "replacement": "[filtered]"},
  "digest": "sha256:..."}
 ```
 
@@ -57,6 +58,11 @@ curl localhost:8000/health
 - **무상태**: `stateless_http=True`, 요청 간에 아무것도 저장하지 않습니다. 로그에 페이로드를 남기지 않습니다(기본 `LOG_LEVEL=WARNING`).
 - **개인정보 마스킹**: 응답의 모든 문자열에서 주민·외국인등록번호(`900101-1******`), 계좌번호(`110-***-****89`),
   카드번호, 휴대전화, 이메일을 마스킹합니다. 사업자등록번호(`123-45-67890`)는 세금계산서에 필요한 공개 정보라 유지합니다.
+- **입력 반사 문자열 정제(v1.0.1)**: 거래처명·가맹점명·메모·참여자명·제목 등 입력에서 되돌아오는 모든 문자열과
+  오류 메시지에서 역할 표기(`System:`, `Assistant:`, `[SYSTEM]`, `[INST]`, `<<SYS>>`, `<|...|>`, `### System`)와
+  지시 무력화 구문(`ignore previous instructions`, `이전 지시 무시`, `시스템 프롬프트` 등)을 `[filtered]`로 치환합니다
+  (`settlemate/sanitize.py`, 순수 함수·결정론적). 치환 건수는 `content_filter` 필드로 분리해 보고하며 숫자는 건드리지 않습니다.
+  도구 설명·파라미터 스키마·서버 instructions는 입력·계산·반환에 대한 기능 명세만 담습니다.
 - **부동소수점 0**: 금액은 정수 원, 세율은 `Decimal`. float 리터럴·`float()` 사용을 테스트로 금지합니다.
 
 ## 계산 규칙과 한계

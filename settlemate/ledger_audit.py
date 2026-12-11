@@ -47,12 +47,12 @@ FLAG_LABEL = {
     "weekend_or_holiday": "주말·공휴일 지출",
 }
 ACTION = {
-    "duplicate_payment": "카드사 매출전표 2건을 대조해 실제 이중 승인인지 확인하고, 중복이면 승인취소(환불) 내역을 첨부하세요.",
-    "missing_qualified_proof": "세금계산서·카드영수증·현금영수증 중 하나를 재발급받아 첨부하거나, 지출증빙 미수취 사유서를 작성하세요.",
-    "non_deductible_merchant": "업무 관련성(참석자·목적)을 소명하세요. 소명 불가 시 접대비 한도 초과·손금불산입 대상으로 분류됩니다.",
-    "over_item_limit": "사전 품의(결재) 문서 또는 한도 초과 승인 기록을 첨부하세요.",
-    "late_night": "심야 사용 사유(야근 식대 등)와 참석자를 기재하세요.",
-    "weekend_or_holiday": "주말·공휴일 업무 수행 근거(출장·행사 일정)를 첨부하세요.",
+    "duplicate_payment": "카드사 매출전표 2건 대조로 실제 이중 승인 여부 확인, 중복 시 승인취소(환불) 내역 첨부 필요.",
+    "missing_qualified_proof": "세금계산서·카드영수증·현금영수증 중 하나의 재발급·첨부 또는 지출증빙 미수취 사유서 작성 필요.",
+    "non_deductible_merchant": "업무 관련성(참석자·목적) 소명 필요. 소명 불가 시 접대비 한도 초과·손금불산입 대상으로 분류됨.",
+    "over_item_limit": "사전 품의(결재) 문서 또는 한도 초과 승인 기록 첨부 필요.",
+    "late_night": "심야 사용 사유(야근 식대 등)와 참석자 기재 필요.",
+    "weekend_or_holiday": "주말·공휴일 업무 수행 근거(출장·행사 일정) 첨부 필요.",
 }
 
 
@@ -84,7 +84,7 @@ def audit(expenses: list[dict], per_item_limit: int = 500_000, duplicate_window_
     holiday_set = {date.fromisoformat(h) for h in (holidays or [])}
     ids = [e["id"] for e in expenses]
     if len(set(ids)) != len(ids):
-        warnings.append("중복된 경비 id가 있습니다. id는 건마다 고유해야 결과를 추적할 수 있습니다.")
+        warnings.append("중복된 경비 id 존재. 건별 결과 추적은 고유 id 기준.")
 
     parsed = []
     for e in expenses:
